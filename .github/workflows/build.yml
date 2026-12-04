@@ -1,0 +1,39 @@
+name: build-kindle
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/**", "Makefile", ".github/workflows/build.yml"]
+permissions:
+  contents: write
+jobs:
+  armhf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+        with: { platforms: arm }
+      - name: Syntax check (stub headers)
+        run: make check
+      - name: Build armhf binary
+        run: |
+          docker run --rm --platform linux/arm/v7 -v "$PWD":/src -w /src ubuntu:18.04 sh -c '
+            apt-get update -qq &&
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential pkg-config libgtk2.0-dev binutils &&
+            make clean kindle'
+      - name: Package
+        run: |
+          mkdir -p out/ArabicLib && cp -r kindle/ArabicLib/. out/ArabicLib/ && cp build/arabiclib out/ArabicLib/
+          cp -r kindle/documents out/
+      - uses: actions/upload-artifact@v4
+        with: { name: ArabicLib-kindle, path: out }
+      - name: Publish binary to branch 'binaries'
+        run: |
+          cp build/arabiclib /tmp/arabiclib
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan binaries
+          git rm -rf --quiet .
+          cp /tmp/arabiclib arabiclib
+          git add arabiclib
+          git commit -q -m "Built arabiclib (armhf) from ${GITHUB_SHA}"
+          git push -f origin binaries
