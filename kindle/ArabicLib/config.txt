@@ -1,0 +1,2 @@
+# Arabic Library settings
+# download_dir=/mnt/us/documents/Downloads/Items01
