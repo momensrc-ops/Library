@@ -78,7 +78,7 @@ int main(int argc, char **argv)
     CHECK(mkdir_p("/tmp/_al_dir/a/b") == 0);
 
     /* catalog on the real index */
-    const char *idx = argc > 1 ? argv[1] : "/home/claude/out/ArabicLibrary/catalog_pack/index.txt";
+    const char *idx = argc > 1 ? argv[1] : "kindle/ArabicLib/catalog/index.txt";
     Catalog c;
     clock_t t0 = clock();
     int cnt = catalog_load(&c, idx);

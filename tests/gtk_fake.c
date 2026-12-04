@@ -9,7 +9,7 @@
 struct _W {
     int kind;                         /* 0 box, 1 label, 2 button, 3 window/dialog, 4 other */
     char *text;
-    struct _W *kids[64]; int nk;
+    struct _W *kids[96]; int nk;
     int visible, sensitive;
     void (*clicked)(GtkWidget *, gpointer); gpointer cdata;
     char *dk[4]; gpointer dv[4]; int nd;
@@ -41,6 +41,12 @@ GtkWidget *gtk_scrolled_window_new(gpointer h, gpointer v) { (void)h; (void)v; r
 void gtk_scrolled_window_set_policy(GtkWidget *s, int h, int v) { (void)s; (void)h; (void)v; }
 void gtk_scrolled_window_add_with_viewport(GtkWidget *s, GtkWidget *c) { gtk_container_add(s, c); }
 void gtk_widget_set_no_show_all(GtkWidget *w, gboolean n) { w->no_show_all = n; }
+GtkWidget *gtk_event_box_new(void) { return mk(4, ""); }
+void gtk_widget_modify_bg(GtkWidget *w, int state, const GdkColor *c) { (void)w; (void)state; (void)c; }
+gboolean gdk_color_parse(const gchar *spec, GdkColor *color) { (void)spec; (void)color; return TRUE; }
+void gtk_button_set_relief(GtkWidget *b, int style) { (void)b; (void)style; }
+void gtk_misc_set_alignment(GtkWidget *m, float x, float y) { (void)m; (void)x; (void)y; }
+void gtk_label_set_ellipsize(GtkWidget *l, int mode) { (void)l; (void)mode; }
 GtkWidget *gtk_vbox_new(gboolean h, int s) { (void)h; (void)s; return mk(0, ""); }
 GtkWidget *gtk_hbox_new(gboolean h, int s) { (void)h; (void)s; return mk(0, ""); }
 GtkWidget *gtk_hseparator_new(void) { return mk(4, ""); }
@@ -49,7 +55,7 @@ void gtk_container_add(GtkWidget *c, GtkWidget *w) { c->kids[c->nk++] = w; w->pa
 void gtk_container_set_border_width(GtkWidget *c, guint w) { (void)c; (void)w; }
 void gtk_container_foreach(GtkWidget *c, GtkCallback cb, gpointer d)
 {
-    GtkWidget *copy[64]; int n = c->nk;
+    GtkWidget *copy[96]; int n = c->nk;
     memcpy(copy, c->kids, sizeof(GtkWidget *) * (size_t)n);
     for (int i = 0; i < n; i++) cb(copy[i], d);
 }
@@ -83,10 +89,6 @@ void gtk_widget_destroy(GtkWidget *w)
     free(w->text); free(w);
 }
 void gtk_widget_set_sensitive(GtkWidget *w, gboolean s) { w->sensitive = s; }
-GtkWidget *gtk_dialog_new_with_buttons(const gchar *t, GtkWidget *p, int fl, const gchar *b1, ...) { (void)t; (void)p; (void)fl; (void)b1; GtkWidget *d = mk(3, ""); gtk_container_add(d, mk(0, "")); return d; }
-GtkWidget *gtk_dialog_get_content_area(GtkWidget *d) { return d->kids[0]; }
-extern int fake_dialog_run(GtkWidget *d);
-int gtk_dialog_run(GtkWidget *d) { return fake_dialog_run(d); }
 PangoFontDescription *pango_font_description_from_string(const char *s) { (void)s; return NULL; }
 void pango_font_description_free(PangoFontDescription *f) { (void)f; }
 unsigned long g_signal_connect_data(gpointer i, const gchar *s, GCallback c, gpointer d, void *dn, int fl)
